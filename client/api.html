@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài liệu API · ImgPress</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.ico">
+</head>
+<body>
+  <main class="page api-docs">
+    <nav class="site-nav" aria-label="Điều hướng"><a href="/">← Về trang nén ảnh</a></nav>
+    <header class="brand"><h1>Tài liệu <em>API</em></h1><p>ImgPress · POST /compress/one</p></header>
+    <p>Gửi một ảnh trong trường <code>file</code> của <code>multipart/form-data</code>. Gửi các tùy chọn qua query string. Khi thành công, API trả trực tiếp dữ liệu ảnh, không bọc JSON hay base64.</p>
+    <section aria-labelledby="quickstart"><h2 id="quickstart">Nén ảnh bằng cURL</h2>
+      <p>Ví dụ chạy với server local. Thay địa chỉ server và đường dẫn ảnh khi triển khai.</p>
+      <pre><code>curl --fail --show-error -o output.webp \
+  -F 'file=@photo.jpg' \
+  'http://localhost:3000/compress/one?format=webp&amp;quality=80&amp;width=1600'</code></pre>
+    </section>
+    <section aria-labelledby="params"><h2 id="params">Tham số</h2>
+      <dl>
+        <dt><code>format</code> · mặc định <code>webp</code></dt><dd>Chọn <code>webp</code>, <code>avif</code>, <code>jpeg</code>, <code>png</code>, <code>gif</code>, <code>auto</code> hoặc <code>smart</code>. Auto ưu tiên định dạng đầu vào nếu hỗ trợ. Smart so sánh bản PNG không mất dữ liệu hoặc kiểm tra màu và cạnh của ảnh JPEG trước khi chọn WebP. Với Auto và Smart, đọc <code>Content-Type</code> để biết định dạng thực tế.</dd>
+        <dt><code>quality</code> · mặc định <code>80</code></dt><dd>Từ 1 đến 100. Chất lượng cao thường giữ nhiều chi tiết hơn, nhưng file có thể lớn hơn. Không giảm chất lượng PNG lossless.</dd>
+        <dt><code>width</code> · mặc định <code>1600</code></dt><dd>Chiều rộng tối đa sau khi áp dụng hướng ảnh, tính bằng pixel. Nhận số nguyên dương hoặc <code>original</code> để không resize. Không phóng to ảnh nhỏ.</dd>
+        <dt><code>preset</code> · mặc định <code>balanced</code></dt><dd><code>fast</code> ưu tiên tốc độ, <code>balanced</code> cân bằng, <code>smallest</code> dành thêm thời gian để giảm dung lượng.</dd>
+        <dt><code>pngMode</code> · mặc định <code>lossless</code></dt><dd>Khi xuất PNG, chọn <code>lossless</code> để giữ chi tiết hoặc <code>palette</code> để giảm số màu. Smart không dùng palette cho PNG.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="response"><h2 id="response">Đọc kết quả trong trình duyệt</h2>
+      <pre><code>async function compress(file) {
+  const form = new FormData();
+  form.append('file', file);
+  const response = await fetch('/compress/one?format=smart&amp;width=original', {
+    method: 'POST', body: form
+  });
+  if (!response.ok) throw new Error((await response.json()).error);
+  return response.blob(); // type: MIME đầu ra; size: số byte
+}</code></pre>
+      <p><code>200</code> trả ảnh. Nếu Smart hoặc Auto trả lại file gốc, metadata gốc cũng được giữ.</p>
+    </section>
+    <section aria-labelledby="errors"><h2 id="errors">Giới hạn và lỗi</h2>
+      <p>Mặc định: một file mỗi request, tối đa 50 MiB, 20.000 px mỗi cạnh và 200 megapixel. Timeout mặc định 5 phút. Giới hạn, chiều rộng và chất lượng mặc định có thể thay đổi theo cấu hình server.</p>
+      <dl>
+        <dt>400 · Request không hợp lệ</dt><dd>Kiểm tra trường <code>file</code> và giá trị query. Ví dụ: <code>{"error":"file required"}</code>.</dd>
+        <dt>413 · File quá lớn</dt><dd>Giảm dung lượng trước khi gửi.</dd>
+        <dt>422 · Không xử lý được ảnh</dt><dd>Kiểm tra dữ liệu, kích thước và định dạng đầu ra. Với ảnh trong suốt, không chọn JPEG.</dd>
+        <dt>503 · Server đang đầy</dt><dd>Đợi trước khi gửi lại; không gửi đồng thời cả lô ảnh.</dd>
+        <dt>504 · Quá thời gian</dt><dd>Thử kích thước nhỏ hơn hoặc preset <code>fast</code>.</dd>
+        <dt>500 · Lỗi server</dt><dd>Kiểm tra log phía server nếu lỗi lặp lại.</dd>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

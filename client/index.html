@@ -15,6 +15,7 @@
   <div class="brand">
     <h1>Img<em>Press</em></h1>
     <p>Batch image compressor</p>
+    <nav class="site-nav" aria-label="Resources"><a href="/api.html">API documentation</a></nav>
   </div>
 
   <div id="drop-zone">
@@ -25,7 +26,8 @@
 
   <div class="controls">
     <div class="pill-group">
-      <button class="pill active" data-val="auto">Auto</button>
+      <button class="pill active" data-val="smart" title="Keep PNG detail; check photo quality before choosing a smaller WebP">Smart</button>
+      <button class="pill" data-val="auto">Auto</button>
       <button class="pill" data-val="webp">WebP</button>
       <button class="pill" data-val="avif">AVIF</button>
       <button class="pill" data-val="jpeg">JPEG</button>
@@ -37,35 +39,69 @@
       <span id="quality-val">80</span>
     </div>
     <select id="width-sel">
-      <option value="9999" selected>Original</option>
+      <option value="original" selected>Original</option>
       <option value="2400">2400px</option>
       <option value="1600">1600px</option>
       <option value="1200">1200px</option>
       <option value="800">800px</option>
     </select>
+    <select id="preset-sel" aria-label="Compression speed">
+      <option value="fast">Fast</option>
+      <option value="balanced" selected>Balanced</option>
+      <option value="smallest">Smallest</option>
+    </select>
+    <select id="png-mode" aria-label="PNG compression mode">
+      <option value="lossless" selected>PNG lossless</option>
+      <option value="palette">PNG palette (lossy)</option>
+    </select>
     <button id="recompress-btn" title="Apply changes">✓</button>
+    <button type="button" class="clear-link" id="clear-link" hidden>Clear all</button>
   </div>
 
   <div id="file-list"></div>
+
+  <template id="file-card-template">
+    <div class="file-card">
+      <img class="file-thumb" alt="">
+      <div class="file-info">
+        <div class="file-name"></div>
+        <div class="file-size"></div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <div class="file-status"><span class="badge badge-working">Optimising…</span></div>
+      </div>
+      <div class="card-actions">
+        <button class="icon-btn comp" title="Compare" aria-label="Compare" aria-expanded="false" disabled>⇄</button>
+        <button class="icon-btn dl" title="Download" aria-label="Download" disabled>↓</button>
+        <button class="icon-btn rm" title="Remove" aria-label="Remove">×</button>
+      </div>
+      <div class="compare-wrap">
+        <div class="compare-before"></div>
+        <div class="compare-after"></div>
+        <div class="compare-divider"></div>
+        <div class="compare-handle"></div>
+        <span class="compare-label compare-label-before">Original</span>
+        <span class="compare-label compare-label-after">Compressed</span>
+      </div>
+    </div>
+  </template>
 
   <div id="summary">
     <div class="summary-grid">
       <div><div class="stat-val" id="s-orig">—</div><div class="stat-label">Original</div></div>
       <div><div class="stat-val" id="s-comp">—</div><div class="stat-label">Compressed</div></div>
       <div><div class="stat-val green" id="s-ratio">—</div><div class="stat-label">Saved</div></div>
-         <button class="dl-zip-btn" id="dl-zip-btn">
-      <span id="dl-label">Download all</span>
-    </button>
-    <a class="clear-link" id="clear-link">Clear all</a>
+      <button class="dl-zip-btn" id="dl-zip-btn">
+        <span id="dl-label">Download all</span>
+      </button>
     </div>
   </div>
 
   <div class="footer">
     JPEG &middot; PNG &middot; WebP &middot; AVIF &middot; GIF &middot; TIFF &middot; BMP &middot; HEIC &middot; ICO<br>
-    Lossless &middot; Lossy &middot; Palette quantisation &middot; EXIF strip &middot; Auto resize
+    Lossless PNG &middot; Lossy &middot; Optional palette &middot; Auto resize
   </div>
 </div>
 
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
